@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone so it opens without internet.
 // Requests to Google (your sheet) are never cached here.
-const CACHE = 'money-v2';
+const CACHE = 'money-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -546,7 +546,14 @@
         const e = outbox[0];
         let d;
         try { d = await api('add', e); }
-        catch (err) { setStatus(/Wrong key|Unknown|setup/.test(err.message) ? 'Sheet refused: ' + err.message : null, true); if (announce) toast('Saved on the phone. It will be sent when online.'); return; }
+        catch (err) {
+          // No internet: wait quietly. The sheet answered with an error: say what it was.
+          // Either way the entries stay on the phone and are sent again next time.
+          const net = /Failed to fetch|NetworkError|Load failed|network|replied 5/i.test(err.message);
+          setStatus(net ? null : `${outbox.length} waiting · the sheet refused: ${err.message}`, true);
+          if (announce) toast(net ? 'Saved on the phone. It will be sent when online.' : 'Not saved to the sheet: ' + err.message, !net);
+          return;
+        }
         outbox.shift(); store.set('outbox', outbox);
         keep(d);
         if (d.year === state.year && d.month === state.month) { state.data = d; render(); }
